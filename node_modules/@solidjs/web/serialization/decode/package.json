@@ -1,0 +1,7 @@
+{
+  "main": "../dist/decode.js",
+  "module": "../dist/decode.js",
+  "types": "../types/serializer-decode.d.ts",
+  "type": "module",
+  "sideEffects": false
+}

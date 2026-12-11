@@ -1,0 +1,7 @@
+{
+  "main": "../dist/rich-args.js",
+  "module": "../dist/rich-args.js",
+  "types": "../../types/server-functions/rich-args.d.ts",
+  "type": "module",
+  "sideEffects": false
+}

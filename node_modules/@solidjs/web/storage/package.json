@@ -1,0 +1,7 @@
+{
+  "main": "./dist/storage.js",
+  "module": "./dist/storage.js",
+  "types": "./types/index.d.ts",
+  "type": "module",
+  "sideEffects": false
+}

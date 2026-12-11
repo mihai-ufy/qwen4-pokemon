@@ -1,0 +1,2032 @@
+/* App-level styles. The design system's CSS lives in `@layer ds`, so plain
+   (unlayered) rules here always win over the library's. A minimal reset is
+   placed in a layer ordered before `ds`. */
+@layer reset, ds;
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+/* ThemeToggle (DS) flips `data-theme` on <html>; the DS token layer swaps its
+   semantic variables there. Tell the browser so native form controls and
+   scrollbars follow the active theme too. */
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--ds-font, system-ui, sans-serif);
+  background: var(--ds-bg);
+  color: var(--ds-text);
+  min-height: 100vh;
+}
+
+/* Subtle themed scrollbars + selection, both token-driven so dark mode flips. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ds-text) 20%, transparent) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ds-text) 18%, transparent);
+  border-radius: var(--ds-radius-full, 999px);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--ds-text) 32%, transparent);
+}
+::selection {
+  background: color-mix(in srgb, var(--ds-primary) 28%, transparent);
+}
+
+/* ---------- layout / hero header ---------- */
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Dashboard hero: a roomy, gradient-washed masthead. Every color is mixed
+   from DS tokens, so the wash flips correctly with the theme. */
+.app__header {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--ds-border);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ds-surface, #fff) 55%, var(--ds-bg)) 0%,
+    var(--ds-bg) 100%
+  );
+}
+
+/* Soft gradient accent wash behind the brand. */
+.app__header::before {
+  content: "";
+  position: absolute;
+  inset: -80% -10% auto;
+  height: 280%;
+  background:
+    radial-gradient(50% 85% at 10% 15%, color-mix(in srgb, var(--ds-primary) 17%, transparent), transparent 70%),
+    radial-gradient(42% 75% at 88% 0%, color-mix(in srgb, var(--ds-primary) 9%, transparent), transparent 72%);
+  pointer-events: none;
+}
+
+/* Faint Poké-ball watermark bleeding off the right edge. */
+.app__header::after {
+  content: "";
+  position: absolute;
+  top: -140px;
+  right: -110px;
+  width: 340px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      color-mix(in srgb, var(--ds-text) 9%, transparent) 0 11%,
+      color-mix(in srgb, var(--ds-text) 4%, transparent) 11% 18%,
+      transparent 18%
+    ),
+    conic-gradient(
+      from 180deg,
+      transparent 0 46%,
+      color-mix(in srgb, var(--ds-text) 7%, transparent) 46% 54%,
+      transparent 54% 100%
+    );
+  mask-image: radial-gradient(circle, #000 0 70%, transparent 71%);
+  -webkit-mask-image: radial-gradient(circle, #000 0 70%, transparent 71%);
+  pointer-events: none;
+}
+
+/* Hairline of primary color along the header edge. */
+.app__header-rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--ds-primary) 55%, transparent) 30%,
+    color-mix(in srgb, var(--ds-primary) 55%, transparent) 70%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.app__header-inner {
+  position: relative;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.9rem 1.25rem 1.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+}
+
+.app__brand {
+  display: flex;
+  align-items: center;
+  gap: 1.125rem;
+  min-width: 0;
+}
+
+.app__logo {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #212121 0 17%, #f3f3f3 17% 25%, #ef5350 25% 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(0, 0, 0, 0.15),
+    0 8px 24px color-mix(in srgb, var(--ds-primary) 35%, transparent);
+  flex: none;
+}
+
+.app__brand-text {
+  min-width: 0;
+}
+
+.app__title {
+  margin: 0;
+  font-family: var(--ds-font-display, var(--ds-font, system-ui, sans-serif));
+  font-size: clamp(1.9rem, 4.5vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  background: linear-gradient(
+    100deg,
+    var(--ds-text) 25%,
+    color-mix(in srgb, var(--ds-primary) 75%, var(--ds-text))
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.app__subtitle {
+  margin: 0.3rem 0 0;
+  font-size: 0.875rem;
+  color: var(--ds-text-secondary, inherit);
+  opacity: 0.85;
+}
+
+.app__header-side {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  flex-wrap: wrap;
+}
+
+/* Inline stats strip: subtle chips mixing dex facts + live result count. */
+.app__stats {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.app__stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 0.4rem 0.7rem;
+  border-radius: var(--ds-radius-full, 999px);
+  background: color-mix(in srgb, var(--ds-surface, #fff) 72%, var(--ds-bg-alt));
+  border: 1px solid var(--ds-border);
+  color: var(--ds-text-secondary, inherit);
+  white-space: nowrap;
+  /* Vendor fallback FIRST, standard property LAST. Vite 8 minifies CSS with
+     lightningcss, which folds `backdrop-filter` / `-webkit-backdrop-filter`
+     into a single logical property and keeps the last-declared form; putting
+     the standard property last ensures it survives for Chromium (which ignores
+     the `-webkit-` alias). */
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.app__stat-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--ds-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-primary) 18%, transparent);
+  flex: none;
+}
+
+.app__stat-chip--count {
+  background: color-mix(in srgb, var(--ds-primary) 12%, var(--ds-surface, #fff));
+  border-color: color-mix(in srgb, var(--ds-primary) 30%, var(--ds-border));
+  color: color-mix(in srgb, var(--ds-primary) 65%, var(--ds-text));
+  font-variant-numeric: tabular-nums;
+}
+
+.app__main {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.1rem 1.25rem 3rem;
+  flex: 1;
+}
+
+.app__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.app__search {
+  flex: 1 1 260px;
+}
+
+.app__load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+/* End-of-list treatment: centered note between fading hairlines. */
+.app__end {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ds-text-secondary, inherit);
+  text-align: center;
+}
+
+.app__end::before,
+.app__end::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ds-border));
+}
+
+.app__end::after {
+  background: linear-gradient(90deg, var(--ds-border), transparent);
+}
+
+/* ---------- footer ---------- */
+
+.app__footer {
+  border-top: 1px solid var(--ds-border);
+  padding: 1.5rem 1.25rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.app__footer-ball {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  flex: none;
+  opacity: 0.55;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ds-text) 55%, transparent) 0 44%,
+    color-mix(in srgb, var(--ds-text) 18%, transparent) 44% 56%,
+    color-mix(in srgb, var(--ds-text) 40%, transparent) 56% 100%
+  );
+}
+
+.app__footer-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ds-text-secondary, inherit);
+  opacity: 0.85;
+  text-align: center;
+}
+
+/* ---------- pokemon grid / cards ---------- */
+
+.pokemon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(178px, 1fr));
+  gap: 1rem;
+}
+
+/* Section head above the grid: quiet title + live count. */
+.pokemon-grid-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.125rem 0 0.875rem;
+}
+
+.pokemon-grid-title {
+  margin: 0;
+  font-family: var(--ds-font-display, var(--ds-font, system-ui, sans-serif));
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.pokemon-grid-count {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ds-text-secondary, inherit);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+
+.pokemon-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  transition:
+    transform 0.25s var(--ds-ease-standard, ease),
+    box-shadow 0.25s var(--ds-ease-standard, ease),
+    border-color 0.25s var(--ds-ease-standard, ease);
+  animation: card-enter 0.5s var(--ds-ease-enter, ease) both;
+}
+
+/* Hover/keyboard focus: lift plus a soft glow ring tinted by the card's
+   primary type (--card-glow, set inline; falls back to the DS primary). */
+.pokemon-card:hover,
+.pokemon-card:focus-visible {
+  transform: translateY(-5px);
+  border-color: color-mix(in srgb, var(--card-glow, var(--ds-primary)) 55%, var(--ds-border));
+  box-shadow:
+    0 14px 32px color-mix(in srgb, var(--card-glow, var(--ds-primary)) 24%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--card-glow, var(--ds-primary)) 28%, transparent);
+}
+
+.pokemon-card:focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+
+.pokemon-card--skeleton {
+  pointer-events: none;
+  animation: card-enter 0.4s var(--ds-ease-enter, ease) both;
+}
+
+.pokemon-card--skeleton:nth-child(2n) {
+  animation-delay: 0.06s;
+}
+
+.pokemon-card--skeleton:nth-child(3n) {
+  animation-delay: 0.12s;
+}
+
+.pokemon-card__sprite {
+  width: 116px;
+  height: 116px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ds-bg-alt) 0 60%, transparent 61%);
+  transition: transform 0.25s var(--ds-ease-standard, ease);
+}
+
+/* Gentle bob while the card is hovered/focused. */
+@keyframes sprite-bob {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.06);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.06);
+  }
+}
+
+.pokemon-card:hover .pokemon-card__sprite,
+.pokemon-card:focus-visible .pokemon-card__sprite {
+  animation: sprite-bob 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pokemon-card:hover .pokemon-card__sprite,
+  .pokemon-card:focus-visible .pokemon-card__sprite {
+    animation: none;
+    transform: scale(1.06);
+  }
+}
+
+.pokemon-card__sprite img {
+  image-rendering: pixelated;
+  width: 96px;
+  height: 96px;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.18));
+}
+
+/* ID badge floats on the top corner of the card. */
+.pokemon-card__id {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.75rem;
+  font-family: var(--ds-font-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.12rem 0.45rem;
+  border-radius: var(--ds-radius-full, 999px);
+  background: color-mix(in srgb, var(--ds-bg-alt) 80%, var(--ds-surface));
+  border: 1px solid var(--ds-border);
+  color: var(--ds-text-secondary, inherit);
+  opacity: 0.85;
+}
+
+.pokemon-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.pokemon-card__name {
+  margin: 0;
+  font-family: var(--ds-font-display, var(--ds-font, system-ui, sans-serif));
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: capitalize;
+}
+
+.pokemon-card__types {
+  display: flex;
+  gap: 0.375rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  text-transform: capitalize;
+  margin-top: 0.125rem;
+  /* Reserve the badge row so type badges stay aligned across cards. */
+  min-height: 1.4rem;
+}
+
+/* ---------- type badges ---------- */
+
+.type-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--ds-radius-full, 999px);
+  font-weight: var(--ds-weight-semibold, 600);
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+}
+
+.type-badge--md {
+  font-size: 0.75rem;
+  padding: 0.3rem 0.65rem;
+}
+
+.type-badge--sm {
+  font-size: 0.65rem;
+  padding: 0.2rem 0.5rem;
+}
+
+/* ---------- hero detail modal ---------- */
+
+/* The DS modal chrome is reshaped into a full-bleed "hero" presentation:
+   the title/description header is visually hidden (kept for aria-labelledby),
+   the body loses its padding so the hero can bleed edge-to-edge, and the
+   corner close button gets a dark chip so it stays readable over the hero
+   gradient in both themes. */
+.pokemon-modal.ds-modal {
+  max-width: 760px;
+}
+
+.pokemon-modal .ds-modal__header {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pokemon-modal .ds-modal__body {
+  padding: 0;
+}
+
+.pokemon-modal .ds-modal__close {
+  background: color-mix(in srgb, #0b0b16 30%, transparent);
+  color: #fff;
+  backdrop-filter: blur(4px);
+}
+
+.pokemon-modal .ds-modal__close:hover {
+  background: color-mix(in srgb, #0b0b16 45%, transparent);
+  color: #fff;
+}
+
+/* Entrance choreography: hero artwork settles in, meta + sections fade up. */
+@keyframes hero-settle {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.82);
+  }
+}
+
+@keyframes hero-meta-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.pokemon-detail__loading {
+  display: grid;
+  place-items: center;
+  padding: 3.5rem 1.5rem;
+}
+
+.pokemon-detail__error {
+  padding: 1.25rem 1.5rem;
+}
+
+/* ---------- hero ---------- */
+
+.pokemon-hero {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: 2.5rem 1.75rem 2rem;
+  color: #fff;
+  /* Per-primary-type radial wash. The gradient is always dark enough for
+     white text (colors are mixed toward a deep ink), so hero legibility is
+     theme-independent. */
+  background: radial-gradient(
+    115% 145% at 82% 6%,
+    color-mix(in srgb, var(--hero-glow, var(--ds-primary)) 82%, #ffffff 18%) 0%,
+    color-mix(in srgb, var(--hero-glow, var(--ds-primary)) 58%, #0d0d1a) 56%,
+    color-mix(in srgb, var(--hero-glow, var(--ds-primary)) 34%, #08080f) 100%
+  );
+}
+
+/* Big translucent Poké-ball watermark bleeding off the hero corner. */
+.pokemon-hero__pokeball {
+  position: absolute;
+  top: -110px;
+  inset-inline-end: -75px;
+  width: 320px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 255, 255, 0.18) 0 12%,
+      rgba(255, 255, 255, 0.06) 12% 20%,
+      transparent 20%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.14) 0 45%,
+      rgba(255, 255, 255, 0.03) 45% 55%,
+      transparent 55%
+    );
+  pointer-events: none;
+}
+
+.pokemon-hero__meta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.pokemon-detail--enter .pokemon-hero__meta {
+  animation: hero-meta-in 0.5s var(--ds-ease-enter, ease) 0.08s both;
+}
+
+.pokemon-hero__id {
+  font-family: var(--ds-font-mono, monospace);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--ds-radius-full, 999px);
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.pokemon-hero__name {
+  margin: 0;
+  font-family: var(--ds-font-display, var(--ds-font, system-ui, sans-serif));
+  font-size: clamp(1.9rem, 6vw, 2.9rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-transform: capitalize;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.28);
+  overflow-wrap: anywhere;
+}
+
+.pokemon-hero__types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  text-transform: capitalize;
+}
+
+.pokemon-hero__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.pokemon-hero__chip {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--ds-radius-full, 999px);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  color: #fff;
+  white-space: nowrap;
+}
+
+.pokemon-hero__stage {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  width: clamp(160px, 32vw, 232px);
+}
+
+.pokemon-hero__artwork {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: drop-shadow(0 20px 34px rgba(0, 0, 0, 0.4));
+}
+
+.pokemon-detail--enter .pokemon-hero__artwork {
+  animation: hero-settle 0.65s var(--ds-ease-enter, ease) both;
+}
+
+/* ---------- sections below the hero ---------- */
+
+.pokemon-detail__body {
+  display: flex;
+  flex-direction: column;
+  padding: 0.25rem 1.5rem 0.75rem;
+}
+
+.pokemon-detail__body > section {
+  padding: 1.125rem 0;
+}
+
+.pokemon-detail--enter .pokemon-detail__body > section {
+  animation: fade-up 0.5s var(--ds-ease-enter, ease) both;
+}
+
+.pokemon-detail__body > section + section {
+  border-top: 1px solid var(--ds-border);
+}
+
+.pokemon-detail--enter .pokemon-detail__body > section:nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.pokemon-detail--enter .pokemon-detail__body > section:nth-child(3) {
+  animation-delay: 0.18s;
+}
+
+.pokemon-detail__stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pokemon-detail__abilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  text-transform: capitalize;
+}
+
+.pokemon-detail__section {
+  margin: 0 0 0.875rem;
+  font-family: var(--ds-font-display, var(--ds-font, system-ui, sans-serif));
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pokemon-detail__section::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--ds-border), transparent);
+}
+
+/* ---------- evolution chain ---------- */
+
+.pokemon-evo {
+  min-height: 2.5rem;
+}
+
+.pokemon-evo__track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.pokemon-evo__arrow {
+  opacity: 0.45;
+  font-size: 1.1rem;
+  padding: 0 0.25rem;
+  user-select: none;
+}
+
+.pokemon-evo__node {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border-radius: var(--ds-radius-lg, 12px);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+button.pokemon-evo__node:hover {
+  background: var(--ds-bg-alt);
+  transform: translateY(-2px);
+}
+
+.pokemon-evo__node:focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+
+.pokemon-evo__node--current {
+  cursor: default;
+  background: color-mix(in srgb, var(--ds-primary) 10%, transparent);
+  box-shadow: 0 0 0 2px var(--ds-primary);
+}
+
+button.pokemon-evo__node--current:hover {
+  background: color-mix(in srgb, var(--ds-primary) 10%, transparent);
+  transform: none;
+}
+
+.pokemon-evo__sprite-wrap {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ds-bg-alt);
+}
+
+.pokemon-evo__sprite-wrap--empty {
+  color: var(--ds-text-secondary, inherit);
+  opacity: 0.6;
+}
+
+.pokemon-evo__sprite {
+  image-rendering: pixelated;
+  width: 52px;
+  height: 52px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pokemon-evo__name {
+  font-size: 0.78rem;
+  text-transform: capitalize;
+}
+
+.pokemon-evo__solo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  flex-wrap: wrap;
+}
+
+.pokemon-evo__solo-note {
+  font-size: 0.8rem;
+  color: var(--ds-text-secondary, inherit);
+  opacity: 0.75;
+  font-style: italic;
+}
+
+.pokemon-evo__failure-text {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ds-text-secondary, inherit);
+}
+
+.pokemon-evo__retry {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin-left: 0.5rem;
+  font: inherit;
+  color: var(--ds-primary);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* ---------- stat bars ---------- */
+
+@keyframes stat-grow {
+  from {
+    width: 0;
+  }
+}
+
+.stat-bar {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr 2.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.stat-bar__label {
+  opacity: 0.75;
+}
+
+.stat-bar__value {
+  font-family: var(--ds-font-mono, monospace);
+  text-align: right;
+}
+
+.stat-bar__track {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--ds-radius-full, 999px);
+  background: var(--ds-bg-alt);
+  overflow: hidden;
+}
+
+.stat-bar__fill {
+  height: 100%;
+  border-radius: inherit;
+  animation: stat-grow 0.7s var(--ds-ease-standard, ease) both;
+}
+
+/* ---------- motion preferences ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .pokemon-card,
+  .pokemon-card__sprite,
+  .pokemon-evo__node,
+  .stat-bar__fill,
+  .pokemon-hero__meta,
+  .pokemon-hero__artwork,
+  .pokemon-detail__body > section,
+  .pokemon-detail--enter .pokemon-hero__meta,
+  .pokemon-detail--enter .pokemon-hero__artwork,
+  .pokemon-detail--enter .pokemon-detail__body > section,
+  .featured-hero,
+  .featured-hero::after,
+  .featured-hero__art,
+  .featured-hero__artwork,
+  .featured-hero__info,
+  .featured-hero__rule,
+  .featured-hero__shuffle-icon,
+  .featured-hero__shuffle-icon--spin,
+  .featured-hero__tile,
+  .featured-hero__tile-ring,
+  .featured-hero__tile-name,
+  .featured-hero__tile-marker {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- responsive ---------- */
+
+/* Tablet: tighten rhythm so header → hero → filters → grid stays balanced. */
+@media (max-width: 768px) {
+  .app__main {
+    padding: 0.875rem 1rem 2.5rem;
+  }
+  .featured-hero__layout {
+    gap: 1.125rem;
+    padding: 1.5rem 1.25rem;
+  }
+  .pokemon-grid {
+    gap: 0.875rem;
+  }
+  .filter-bar {
+    margin-bottom: 1.25rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .app__header-inner {
+    padding: 1.75rem 1rem 1.5rem;
+    gap: 1rem;
+  }
+  .app__logo {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .app__header::after {
+    top: -170px;
+    right: -160px;
+  }
+}
+
+@media (max-width: 560px) {
+  .pokemon-hero {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+    padding: 2.25rem 1.25rem 1.5rem;
+  }
+
+  /* Artwork leads, meta stacks under it. */
+  .pokemon-hero__stage {
+    grid-column: 1;
+    grid-row: 1;
+    order: -1;
+    width: min(180px, 52vw);
+  }
+
+  .pokemon-hero__meta {
+    align-items: center;
+  }
+
+  .pokemon-hero__pokeball {
+    width: 240px;
+    top: -90px;
+    inset-inline-end: -60px;
+  }
+
+  .pokemon-detail__body {
+    padding: 0.25rem 1.25rem 0.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .pokemon-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+}
+/* ---------- filter bar ---------- */
+
+/* 1px sentinel above the bar: leaving the viewport top marks it "stuck". */
+.filter-bar-sentinel {
+  display: block;
+  height: 1px;
+  margin-bottom: -1px;
+  pointer-events: none;
+}
+
+/* Refined surface card that sticks near the top of the viewport while the
+   grid scrolls beneath it; frosted where backdrop-filter is supported. */
+.filter-bar {
+  position: sticky;
+  top: 0.625rem;
+  z-index: 30;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 14px);
+  background: color-mix(in srgb, var(--ds-surface, #fff) 78%, transparent);
+  /* Vendor fallback FIRST, standard property LAST so lightningcss (Vite 8's
+     CSS minifier) keeps the standard `backdrop-filter` in the built output;
+     otherwise it folds the pair and keeps only `-webkit-backdrop-filter`,
+     which Chromium ignores, leaving the computed value `none`. */
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: var(--ds-shadow-sm);
+  transition:
+    box-shadow 0.25s var(--ds-ease-standard, ease),
+    background-color 0.25s var(--ds-ease-standard, ease),
+    border-color 0.25s var(--ds-ease-standard, ease);
+}
+
+/* Stuck state: deeper frosted surface + elevation shadow while the grid
+   scrolls beneath (toggled from the component via IntersectionObserver). */
+.filter-bar--stuck {
+  background: color-mix(in srgb, var(--ds-surface, #fff) 88%, transparent);
+  border-color: color-mix(in srgb, var(--ds-border) 80%, var(--ds-text));
+  box-shadow:
+    0 10px 28px color-mix(in srgb, var(--ds-text) 12%, transparent),
+    0 2px 6px color-mix(in srgb, var(--ds-text) 6%, transparent);
+}
+
+.filter-bar__types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  flex: 1 1 320px;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: var(--ds-weight-semibold, 600);
+  line-height: 1;
+  text-transform: capitalize;
+  padding: 0.32rem 0.6rem;
+  border-radius: var(--ds-radius-full, 999px);
+  border: 1px solid;
+  cursor: pointer;
+  white-space: nowrap;
+  /* Inactive chips are muted toward the surface color; the official type
+     color survives at low intensity via a colored dot + faint border/text tint. */
+  opacity: 0.72;
+  filter: saturate(0.55);
+  transition:
+    opacity 0.15s var(--ds-ease-standard, ease),
+    filter 0.15s var(--ds-ease-standard, ease),
+    transform 0.15s var(--ds-ease-standard, ease);
+}
+
+.filter-chip:hover {
+  opacity: 1;
+  filter: saturate(1);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.filter-chip:active {
+  transform: scale(0.94);
+  box-shadow: none;
+}
+
+.filter-chip--active {
+  opacity: 1;
+  filter: saturate(1);
+  box-shadow: 0 2px 8px color-mix(in srgb, currentColor 25%, transparent);
+}
+
+.filter-chip:focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+
+.filter-chip__dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  flex: none;
+}
+
+.filter-bar__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+}
+
+/* Mobile-only slim summary row (toggle + compact sort); hidden on desktop
+   where the full chip bar renders as before. */
+.filter-bar__summary {
+  display: none;
+}
+
+/* Desktop: the panel wrapper dissolves so the chip/controls flex layout is
+   byte-for-byte the pre-collapse one. Mobile turns it into a collapsible
+   panel (see the max-width: 700px block further down). */
+.filter-bar__panel {
+  display: contents;
+}
+
+.filter-bar__desktop-sort {
+  display: inline-flex;
+}
+
+.filter-bar__sort {
+  flex: none;
+}
+
+/* Sort control restyled to sit in the same visual language as the chips:
+   pill radius, quiet surface, token border, semibold label. */
+.filter-bar__sort.ds-native-select {
+  border-radius: var(--ds-radius-full, 999px);
+  background: color-mix(in srgb, var(--ds-bg-alt, var(--ds-bg)) 65%, var(--ds-surface, #fff));
+  border-color: var(--ds-border);
+  font-weight: var(--ds-weight-semibold, 600);
+  font-size: 0.75rem;
+}
+
+.filter-bar__sort.ds-native-select:hover {
+  border-color: color-mix(in srgb, var(--ds-border) 55%, var(--ds-text));
+}
+
+/* Toggle button + count badge for the collapsed mobile summary row.
+   Pill styling mirrors the sort select and chips; a soft primary tint plus
+   the badge signal "filters are active" while collapsed. */
+.filter-bar__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--ds-radius-full, 999px);
+  border: 1px solid var(--ds-border);
+  background: color-mix(in srgb, var(--ds-bg-alt, var(--ds-bg)) 65%, var(--ds-surface, #fff));
+  color: var(--ds-text);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: var(--ds-weight-semibold, 600);
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s var(--ds-ease-standard, ease),
+    border-color 0.15s var(--ds-ease-standard, ease),
+    color 0.15s var(--ds-ease-standard, ease);
+}
+
+.filter-bar__toggle:hover {
+  border-color: color-mix(in srgb, var(--ds-border) 55%, var(--ds-text));
+}
+
+.filter-bar__toggle:focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+
+.filter-bar__toggle--active {
+  background: color-mix(in srgb, var(--ds-primary) 12%, var(--ds-surface, #fff));
+  border-color: color-mix(in srgb, var(--ds-primary) 35%, var(--ds-border));
+  color: color-mix(in srgb, var(--ds-primary) 70%, var(--ds-text));
+}
+
+.filter-bar__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.32rem;
+  border-radius: var(--ds-radius-full, 999px);
+  background: var(--ds-primary);
+  color: var(--ds-on-primary, #fff);
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Slim variant of the sort select that sits in the mobile summary row. */
+.filter-bar__sort--compact {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+@media (max-width: 480px) {
+  .filter-chip {
+    font-size: 0.68rem;
+    padding: 0.3rem 0.5rem;
+  }
+}
+
+/* ---------- Mobile collapse (<=700px, matches the component's matchMedia) ----------
+   The bar becomes a two-column grid: slim summary row (Filters toggle +
+   compact sort) on row 1, collapsible chips/clear panel on row 2. The panel
+   animates via max-height/opacity/transform only (compositor-friendly);
+   visibility flips with a delay on collapse so clipped chips leave the tab
+   order without cutting the exit animation short. */
+@media (max-width: 700px) {
+  .filter-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    /* No row gap: the collapsed panel row must not add slack under the
+       summary row. The open panel supplies its own top margin instead. */
+    gap: 0 0.5rem;
+    padding: 0.5rem 0.625rem;
+  }
+
+  .filter-bar__summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .filter-bar__desktop-sort {
+    display: none;
+  }
+
+  .filter-bar__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    max-height: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    overflow: hidden;
+    transition:
+      max-height 0.28s var(--ds-ease-standard, ease),
+      opacity 0.2s var(--ds-ease-standard, ease),
+      transform 0.2s var(--ds-ease-standard, ease),
+      visibility 0s linear 0.28s;
+  }
+
+  .filter-bar--open .filter-bar__panel {
+    max-height: 26rem;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    margin-top: 0.5rem;
+    transition:
+      max-height 0.28s var(--ds-ease-standard, ease),
+      opacity 0.2s var(--ds-ease-standard, ease),
+      transform 0.2s var(--ds-ease-standard, ease);
+  }
+
+  /* Inside the (column) panel the types group must not inherit the row
+     layout's flex: 1 1 320px — that would give it a 320px height basis. */
+  .filter-bar__panel .filter-bar__types {
+    flex: none;
+  }
+
+  .filter-bar__panel .filter-bar__controls {
+    margin-inline-start: 0;
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter-bar__panel,
+  .filter-bar--open .filter-bar__panel {
+    transition: none;
+  }
+}
+
+/* ---------- Featured Pokémon hero banner ---------- */
+
+/* Full-width stage inside the content max-width. The per-type accent color
+   is provided inline as `--featured-color`; every surface is mixed from DS
+   tokens so dark mode flips correctly. */
+.featured-hero {
+  position: relative;
+  /* The hero is a decorative banner: rapid shuffle clicks (and the click
+     that lands after the banner re-renders) must never start a text/image
+     selection anywhere inside it. Copyable stats live in the detail modal,
+     which remains fully selectable. */
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 16px);
+  background:
+    linear-gradient(
+      115deg,
+      color-mix(in srgb, var(--featured-color, var(--ds-primary)) 14%, var(--ds-surface, #fff)) 0%,
+      color-mix(in srgb, var(--featured-color, var(--ds-primary)) 4%, var(--ds-surface, #fff)) 45%,
+      var(--ds-surface, #fff) 100%
+    );
+  box-shadow: var(--ds-shadow-sm, 0 1px 3px rgb(0 0 0 / 0.08));
+  /* Morph the backdrop tint when the active squad member changes. */
+  transition: --featured-color 0.6s ease;
+}
+
+/* Layered backdrop 1: slow drifting type-colored light pools. Oversized and
+   animated with transform only, so it stays on the GPU. */
+.featured-hero::after {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  background:
+    radial-gradient(
+      42% 58% at 28% 32%,
+      color-mix(in srgb, var(--featured-color, var(--ds-primary)) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      36% 52% at 78% 72%,
+      color-mix(in srgb, var(--featured-color, var(--ds-primary)) 10%, transparent),
+      transparent 70%
+    );
+  animation: featured-drift 16s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes featured-drift {
+  from {
+    transform: translate3d(-2%, -1.5%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2%, 2%, 0) scale(1.07);
+  }
+}
+
+/* Layered backdrop 2: fine noise grain at very low opacity for texture. */
+.featured-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  opacity: 0.05;
+  pointer-events: none;
+}
+
+/* Faint Poké-ball watermark anchored to the artwork side. */
+.featured-hero__ball {
+  position: absolute;
+  left: -90px;
+  bottom: -150px;
+  width: 440px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      color-mix(in srgb, var(--featured-color, var(--ds-text)) 14%, transparent) 0 11%,
+      color-mix(in srgb, var(--featured-color, var(--ds-text)) 6%, transparent) 11% 18%,
+      transparent 18%
+    ),
+    conic-gradient(
+      from 180deg,
+      transparent 0 46%,
+      color-mix(in srgb, var(--featured-color, var(--ds-text)) 10%, transparent) 46% 54%,
+      transparent 54% 100%
+    );
+  mask-image: radial-gradient(circle, #000 0 70%, transparent 71%);
+  -webkit-mask-image: radial-gradient(circle, #000 0 70%, transparent 71%);
+  pointer-events: none;
+}
+
+.featured-hero__layout {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.75rem 1.5rem 1.75rem 1.25rem;
+  min-width: 0;
+}
+
+/* Artwork side: radial type-colored glow behind the sprite. */
+/* Registered so the type-color accent can transition smoothly when the
+   active squad member changes (browsers without @property support simply
+   snap the color — graceful degradation). */
+@property --featured-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #6366f1;
+}
+
+.featured-hero__stage {
+  position: relative;
+  flex: 0 0 clamp(180px, 30%, 280px);
+  /* Grid stacking: every squad artwork layer occupies the same cell, so the
+     crossfade is pure opacity/transform (compositor-only, no reflow). */
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 50% 42%,
+      color-mix(in srgb, var(--featured-color, var(--ds-primary)) 32%, transparent) 0%,
+      color-mix(in srgb, var(--featured-color, var(--ds-primary)) 10%, transparent) 52%,
+      transparent 72%
+    );
+}
+
+/* Soft grounded shadow beneath the floating artwork (deep ink in both
+   themes, so it reads as a shadow rather than flipping to a light blob). */
+.featured-hero__stage::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3%;
+  width: 56%;
+  height: 8%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(11, 11, 22, 0.32), transparent 78%);
+  filter: blur(5px);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.featured-hero__artwork {
+  width: 92%;
+  max-width: 260px;
+  height: auto;
+  /* Artwork is decorative; never let rapid clicking/dragging select it. */
+  user-select: none;
+  -webkit-user-select: none;
+  filter: drop-shadow(0 14px 22px color-mix(in srgb, var(--featured-color, var(--ds-text)) 30%, transparent));
+  /* Gentle entrance (fade + settle) followed by a slow idle float. The
+     component re-keys the <img> on every change, so both replay. */
+  animation:
+    featured-in 0.65s var(--ds-ease-standard, ease-out) both,
+    featured-float 5.5s ease-in-out 0.8s infinite;
+}
+
+@keyframes featured-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes featured-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* Info side: a glassmorphism panel floating over the hero backdrop. */
+.featured-hero__info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1.15rem 1.35rem;
+  border-radius: var(--ds-radius-lg, 14px);
+  background: color-mix(in srgb, var(--ds-surface, #fff) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ds-border) 75%, transparent);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--ds-text) 7%, transparent);
+  /* Vendor fallback FIRST, standard property LAST (lightningcss folds the
+     pair and keeps the last-declared form — see note on .app__stat-chip). */
+  -webkit-backdrop-filter: blur(10px) saturate(1.35);
+  backdrop-filter: blur(10px) saturate(1.35);
+  animation: featured-info-in 0.5s ease-out both;
+}
+
+@keyframes featured-info-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.featured-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--featured-color, var(--ds-primary)) 70%, var(--ds-text));
+}
+
+.featured-hero__eyebrow svg {
+  color: color-mix(in srgb, var(--featured-color, var(--ds-primary)) 80%, var(--ds-text));
+}
+
+.featured-hero__dexno {
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--ds-radius-full, 999px);
+  border: 1px solid color-mix(in srgb, var(--featured-color, var(--ds-border)) 45%, var(--ds-border));
+  background: color-mix(in srgb, var(--ds-bg-alt, var(--ds-bg)) 70%, transparent);
+  color: var(--ds-text-secondary, var(--ds-text));
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+.featured-hero__name {
+  margin: 0;
+  font-family: var(--ds-font-display, var(--ds-font, system-ui, sans-serif));
+  font-size: clamp(2.05rem, 5vw, 3.25rem);
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+/* Animated type-colored accent line under the name. */
+.featured-hero__rule {
+  display: block;
+  width: 76px;
+  height: 3px;
+  border-radius: var(--ds-radius-full, 999px);
+  background: linear-gradient(
+    90deg,
+    var(--featured-color, var(--ds-primary)),
+    color-mix(in srgb, var(--featured-color, var(--ds-primary)) 20%, transparent)
+  );
+  transform-origin: left center;
+  animation: featured-rule-in 0.55s var(--ds-ease-enter, ease) 0.22s both;
+}
+
+@keyframes featured-rule-in {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.featured-hero__types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.featured-hero__teasers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+/* Teasers as elegant glass chips floating on the info panel. */
+.featured-hero__teaser {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--ds-border) 65%, transparent);
+  border-radius: var(--ds-radius-full, 999px);
+  background: color-mix(in srgb, var(--ds-surface, #fff) 45%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  font-size: 0.82rem;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ds-text) 5%, transparent);
+}
+
+.featured-hero__teaser dt {
+  color: var(--ds-text-secondary, inherit);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.featured-hero__teaser dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.featured-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+}
+
+/* Shuffle control is an action, not copyable content: suppress the native
+   selection/drag that rapid or dragged clicks would otherwise start. */
+.featured-hero__shuffle,
+.featured-hero__shuffle * {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.featured-hero__shuffle:focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+
+/* The shuffle icon spins once per click (class toggled from the component
+   with a forced reflow so rapid clicks always restart it). */
+.featured-hero__shuffle-icon {
+  display: inline-flex;
+}
+
+.featured-hero__shuffle-icon--spin {
+  animation: shuffle-icon-spin 0.5s var(--ds-ease-standard, ease);
+}
+
+@keyframes shuffle-icon-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(180deg);
+  }
+}
+
+/* Loading skeleton mirrors the layout. */
+.featured-hero__skeleton {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.75rem 2rem;
+}
+
+.featured-hero__stage--skeleton {
+  flex: 0 0 clamp(140px, 24%, 220px);
+  border-radius: 50%;
+}
+
+.featured-hero__skeleton .featured-hero__info {
+  flex: 1 1 auto;
+  gap: 0.8rem;
+}
+
+/* Graceful failure state. */
+.featured-hero__fallback {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 1.75rem 2rem;
+}
+
+.featured-hero__fallback-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.featured-hero__fallback-text {
+  margin: 0;
+  color: var(--ds-text-secondary, inherit);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.featured-hero__fallback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
+}
+
+/* Respect reduced-motion: no entrance/float, static artwork. */
+@media (prefers-reduced-motion: reduce) {
+  .featured-hero__artwork {
+    animation: none;
+  }
+  .featured-hero__info {
+    animation: none;
+  }
+}
+
+/* Dark mode: dial the grain back a touch so the frosted glass stays clean. */
+[data-theme="dark"] .featured-hero::before {
+  opacity: 0.035;
+}
+
+/* Stack under 700px; keep 320px overflow-free. */
+@media (max-width: 700px) {
+  .featured-hero__layout,
+  .featured-hero__skeleton {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1.5rem 1.25rem;
+  }
+
+  .featured-hero__stage {
+    flex: none;
+    align-self: center;
+    width: min(220px, 68vw);
+  }
+
+  .featured-hero__stage--skeleton {
+    width: min(180px, 55vw);
+  }
+
+  .featured-hero__ball {
+    left: auto;
+    right: -110px;
+    bottom: auto;
+    top: -110px;
+  }
+}
+
+@media (max-width: 360px) {
+  .featured-hero__name {
+    font-size: 1.6rem;
+  }
+  .featured-hero__actions .ds-button {
+    width: 100%;
+  }
+}
+
+/* ---------- squad hero: artwork crossfade layers + line-up ---------- */
+
+/* Each squad artwork is a grid-stacked layer in the stage. Inactive layers
+   are faded/offset; the active one settles in. Direction comes from
+   `--hero-slide` (set inline by the component: +1 forward, -1 back). Only
+   opacity/transform are animated, so swaps stay on the compositor. */
+.featured-hero__art {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: translateX(calc(var(--hero-slide, 1) * 6%)) scale(0.95);
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s var(--ds-ease-standard, ease);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.featured-hero__art--active {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  z-index: 1;
+}
+
+/* ---------- battle stance: pointer parallax tilt ---------- */
+
+/* The `featured-hero--tilt` class is toggled by JS only when the effect is
+   allowed (fine pointer, motion OK, wide viewport). Promote the stage to its
+   own compositor layer while active so the per-frame rotate stays GPU-side. */
+.featured-hero--tilt .featured-hero__stage {
+  will-change: transform;
+}
+
+/* Soft cursor-trailing light glare. Blend mode keeps it a sheen rather than
+   a white blob; opacity is 0 unless tilt is active. */
+.featured-hero__glare {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(
+    130px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(255, 255, 255, 0.55),
+    transparent 72%
+  );
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+/* Glare only while the stance is actively held (pointer inside the hero). */
+.featured-hero--tilt.featured-hero--stance .featured-hero__glare {
+  opacity: 0.9;
+}
+
+/* In-stage retry when only the active member's fetch failed. */
+.featured-hero__stage-retry {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.featured-hero__stage-retry p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ds-text-secondary, inherit);
+}
+
+/* Line-up: a row of member tiles beneath the stage. Horizontally scrollable
+   (snap) on narrow screens so 320px never overflows the page. */
+.featured-hero__lineup {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.25rem 1.5rem 1.5rem;
+}
+
+.featured-hero__tile {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem;
+  border: none;
+  background: none;
+  font-family: inherit;
+  color: var(--ds-text);
+  cursor: pointer;
+  /* Hover/focus lift lives on the button; the idle float lives on the ring,
+     so the two transforms never fight over the same element. */
+  transition: transform 0.25s var(--ds-ease-standard, ease);
+}
+
+.featured-hero__tile:hover,
+.featured-hero__tile:focus-visible {
+  transform: translateY(-4px);
+}
+
+.featured-hero__tile:focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
+  border-radius: var(--ds-radius-md, 10px);
+}
+
+.featured-hero__tile-ring {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--tile-color, var(--ds-border)) 14%, var(--ds-surface, #fff));
+  border: 2px solid color-mix(in srgb, var(--tile-color, var(--ds-border)) 55%, var(--ds-border));
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--ds-text) 8%, transparent);
+  transition:
+    border-color 0.25s var(--ds-ease-standard, ease),
+    box-shadow 0.25s var(--ds-ease-standard, ease);
+  /* Gentle staggered idle float (transform only). */
+  animation: tile-float 4.5s ease-in-out infinite;
+  animation-delay: calc(var(--tile-i, 0) * 0.35s);
+}
+
+@keyframes tile-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* Active member: solid type-tinted ring + glow + halo. */
+.featured-hero__tile--active .featured-hero__tile-ring {
+  border-color: var(--tile-color, var(--ds-primary));
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--tile-color, var(--ds-primary)) 30%, transparent),
+    0 6px 18px color-mix(in srgb, var(--tile-color, var(--ds-primary)) 28%, transparent);
+}
+
+.featured-hero__tile-sprite {
+  width: 44px;
+  height: 44px;
+  image-rendering: pixelated;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.18));
+}
+
+/* Name label: revealed on hover/focus/active. The space is always reserved
+   (opacity-only reveal), so hovering never shifts the layout. */
+.featured-hero__tile-name {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(2px);
+  transition:
+    opacity 0.2s var(--ds-ease-standard, ease),
+    transform 0.2s var(--ds-ease-standard, ease);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.featured-hero__tile:hover .featured-hero__tile-name,
+.featured-hero__tile:focus-visible .featured-hero__tile-name,
+.featured-hero__tile--active .featured-hero__tile-name {
+  opacity: 1;
+  transform: none;
+}
+
+/* Touch devices have no hover: keep names visible. */
+@media (hover: none) {
+  .featured-hero__tile-name {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Small dot marker under the active tile. */
+.featured-hero__tile-marker {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tile-color, var(--ds-primary));
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 0.2s var(--ds-ease-standard, ease),
+    transform 0.2s var(--ds-ease-standard, ease);
+}
+
+.featured-hero__tile--active .featured-hero__tile-marker {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.featured-hero__lineup--skeleton {
+  pointer-events: none;
+}
+
+.featured-hero__tile--skeleton {
+  cursor: default;
+}
+
+@media (max-width: 700px) {
+  .featured-hero__lineup {
+    justify-content: flex-start;
+    padding: 0.25rem 1.25rem 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+  }
+
+  .featured-hero__tile {
+    scroll-snap-align: center;
+  }
+}

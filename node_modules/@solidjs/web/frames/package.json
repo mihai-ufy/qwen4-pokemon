@@ -1,0 +1,7 @@
+{
+  "main": "./dist/server.js",
+  "module": "./dist/server.js",
+  "types": "../types/frames/server.d.ts",
+  "type": "module",
+  "sideEffects": false
+}
